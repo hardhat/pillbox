@@ -36,10 +36,13 @@ img/%.zts: img/%.gif
 img/title.zts: img/title.gif
 	$(ZVB_SDK_PATH)/tools/zeal2gif/gif2zeal.py -b 1 -i $<
 
+sfx/fwoom.zsd: sfx/fwoom.wav
+	tools/wav2zeal.py $< -o $@
+
 obj/game.rel: src/game.c src/game.h src/main.h
 obj/menu.rel: src/menu.c src/menu.h src/game.h src/sound.h
 obj/main.rel: src/main.c src/game.h src/menu.h src/img.h img/title.h src/sound.h
-obj/sound.rel: src/sound.c src/sound.h
+obj/sound.rel: src/sound.c src/sound.h sfx/fwoom.zsd
 obj/img.rel: src/img.asm $(IMG)
 
 clean:
@@ -50,3 +53,4 @@ clean:
 
 reallyclean: clean
 	-rm img/*.zts img/*.ztp
+	-rm sfx/*.zsd

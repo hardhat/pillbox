@@ -3,6 +3,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include "main.h"
+
 typedef struct Note {
     uint16_t divider;
     uint16_t duration;
@@ -75,6 +77,14 @@ static const Note explode_notes[] = {
     NOTE(FREQ_A2, 128, VOL_25),
 };
 
+static const Note fwoom_notes[] = {
+    NOTE(FREQ_C3, 128, VOL_75),
+    NOTE(FREQ_C3, 128, VOL_100),
+    NOTE(FREQ_C3, 128, VOL_75),
+    NOTE(FREQ_C3, 128, VOL_50),
+    NOTE(FREQ_C3, 128, VOL_25),
+};
+
 static const Note fanfare_notes[] = {
     // Two rising brass calls followed by a high answering flourish (1424 ms).
     NOTE(FREQ_G4, 80, VOL_75),
@@ -128,12 +138,13 @@ static const Note move_cursor_notes[] = {
 static const Song songs[] = {
     {WAV_SQUARE, NULL, 0},
     {WAV_TRIANGLE, startup_notes, NOTE_COUNT(startup_notes)},
-    {WAV_SQUARE | DUTY_CYCLE_50_0, launch_notes, NOTE_COUNT(launch_notes)},
+    {WAV_NOISE, launch_notes, NOTE_COUNT(launch_notes)},
     {WAV_NOISE, explode_notes, NOTE_COUNT(explode_notes)},
     {WAV_SAWTOOTH, invalid_notes, NOTE_COUNT(invalid_notes)},
     {WAV_TRIANGLE, game_over_notes, NOTE_COUNT(game_over_notes)},
     {WAV_TRIANGLE, move_cursor_notes, NOTE_COUNT(move_cursor_notes)},
     {WAV_TRIANGLE, fanfare_notes, NOTE_COUNT(fanfare_notes)},
+    {WAV_NOISE, fwoom_notes, NOTE_COUNT(fwoom_notes)},
 };
 
 static uint8_t snd_playing_id;
@@ -166,7 +177,7 @@ static void sound_start_note(void)
 void sound_init(void)
 {
     zvb_sound_initialize(1);
-    zvb_sound_set_channels(VOICE0, VOICE0);
+    zvb_sound_set_channels(VOICE0|VOICE1, VOICE0|VOICE1);
     zvb_sound_set_volume(VOL_100);
     sound_silence();
 }
@@ -206,3 +217,36 @@ void sound_term(void)
     sound_silence();
     zvb_sound_set_volume(VOL_0);
 }
+
+#if 0
+extern uint8_t _sample_end;
+extern uint8_t _sample_start;
+void fwoom(void)
+__naked
+{
+    __asm
+    __sample_start:
+        .incbin "sfx/fwoom.zsd"
+    __sample_end:
+    __endasm;
+}
+
+void play_fwoom(void)
+{
+    sound_samples_conf_t config={
+        .mode = SAMPLE_SINT16,
+        .divider = 3, // 44100/(5+1) = 11200 Hz
+    };
+    const size_t sample_size = &_sample_end - &_sample_start;
+    zvb_sound_set_channels(SAMPTAB, SAMPTAB);
+    zvb_sound_set_volume(VOL_100);
+    //debug_logf("Playing fwoom sample of size %zu", sample_size);
+    zvb_sound_play_samples(&config, (void*)&_sample_start, sample_size);
+    zvb_sound_set_channels(VOICE0|VOICE1, VOICE0|VOICE1);
+}
+#else
+void play_fwoom(void)
+{
+    sound_play(SOUND_FWOOM);
+}
+#endif

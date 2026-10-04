@@ -10,6 +10,8 @@
 #define SOUND_GAME_OVER 5
 #define SOUND_MOVE_CURSOR 6
 #define SOUND_FANFARE 7
+#define SOUND_FWOOM 8
+
 
 #define FREQ_C1 33
 #define FREQ_CS1 35
@@ -89,5 +91,6 @@ void sound_play(uint8_t sound_id);
 void sound_update(uint16_t delta_time);
 void sound_stop(uint8_t sound_id);
 void sound_term(void);
+void play_fwoom(void);
 
 #endif // SOUND_H

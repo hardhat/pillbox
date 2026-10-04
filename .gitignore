@@ -15,5 +15,6 @@
 *.rst
 *.ztp
 *.zts
+*.zsd
 /main.asm
 /s

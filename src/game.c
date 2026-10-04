@@ -25,7 +25,7 @@
 #define MAP_HEIGHT 30       // In tiles
 #define TILE_SIZE_PIXELS 16
 #define HALF_TILE_PIXELS (TILE_SIZE_PIXELS / 2)
-#define SCROLL_SPEED 12
+#define SCROLL_SPEED 16
 #define TRACK_SCROLL_SPEED 12 // Must exceed the rocket's top horizontal speed (about 7 px/frame)
 #define POWER_INCREMENT 1
 #define ANGLE_INCREMENT 1
@@ -663,6 +663,20 @@ void update_rocket(void)
     rocket.y += (int16_t)(sum >> 16);
     rocket.fy = (uint16_t)(sum & 0xFFFF);
 
+    const int32_t low_divider = SOUND_FREQ_TO_DIV(FREQ_C3);
+    const int32_t high_divider = SOUND_FREQ_TO_DIV(FREQ_C5);
+    // Pitch follows |vy|: ratio 0 (high) at the apex, rising toward 256 (low) as the rocket speeds up vertically.
+    // A full-power vertical shot has |vy| of about 437000, so >> 11 reaches roughly 213.
+    int32_t speed = rocket.vy < 0 ? -rocket.vy : rocket.vy;
+    int32_t ratio = speed >> 11;
+    if(ratio > 256)
+        ratio = 256;
+    int32_t snd_divider = (low_divider*ratio+high_divider*(256-ratio)) >> 8;
+    
+    zvb_sound_set_voices_vol(VOICE1, VOL_25);
+    zvb_sound_set_voices(VOICE1, snd_divider, WAV_SQUARE | DUTY_CYCLE_50_0);
+    zvb_sound_set_hold(VOICE1, 0);
+
     if(rocket.x < 0 || rocket.x >= MAP_WIDTH * TILE_SIZE_PIXELS ||
        rocket.y >= MAP_HEIGHT * TILE_SIZE_PIXELS)
         rocket.active = false;
@@ -675,6 +689,7 @@ void update_rocket(void)
         active_animation.x = rocket.x;
         active_animation.y = rocket.y;
         sound_play(SOUND_EXPLODE);
+        zvb_sound_set_hold(VOICE1, 1);
     }
 }
 
@@ -762,7 +777,7 @@ void game_reset(void)
     }
     place_pillboxes();
     pillbox[0].angle = 45;
-    pillbox[0].power = 30;
+    pillbox[0].power = 80;
     show_map(map0, MAP_WIDTH, MAP_HEIGHT);
     show_map1(map1, MAP_WIDTH, MAP_HEIGHT);
     rocket.active = false;
@@ -897,6 +912,7 @@ void game_handle_input(uint8_t input, bool pressed)
     } else if(input == INPUT_A && pressed)
     {
         if(!rocket.active) {
+            play_fwoom();
             launch_rocket(pillbox[0].angle, pillbox[0].power);
             sound_play(SOUND_LAUNCH);
         }
