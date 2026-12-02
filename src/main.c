@@ -74,6 +74,8 @@ void initialize_graphics() {
     }
     debug_log("Initializing...");
 
+    gfx_enable_screen(0);
+    
     // Initialize the graphics context
     // Set to tiled 320x240 mode
     gfx_initialize(ZVB_CTRL_VID_MODE_GFX_640_8BIT, &ctx);
@@ -81,7 +83,7 @@ void initialize_graphics() {
     char mapline[80];
     memset(mapline,0,sizeof(mapline));
     for(int layer=0;layer<2;layer++) {
-        for(int y=0;y<80;y++)
+        for(int y=0;y<50;y++)
         {
             gfx_tilemap_load(&ctx, mapline, sizeof(mapline), layer, 0, y);
         }
@@ -137,6 +139,8 @@ void initialize_graphics() {
     //for(int x=10;x<15;x++) gfx_tilemap_place(&ctx,255,0,x,7);
     debug_log("Initalized.");
     //for(int x=15;x<20;x++) gfx_tilemap_place(&ctx,255,0,x,7);
+    gfx_enable_screen(1);
+    
 }
 
 void show_map(uint8_t *map,uint8_t width,uint8_t height)

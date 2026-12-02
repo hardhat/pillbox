@@ -85,6 +85,19 @@ const struct SpriteAnimation explosion_animation = {
     .frames = explosion_frames,
 };
 
+const struct SpriteFrame hole_frames[] = {
+    {.tile = TILE_BUMP_2x1, .width = 2, .height = 1},
+    {.tile = TILE_HOLE1_MD_2x1, .width = 2, .height = 1},
+    {.tile = TILE_HOLE_LG_2x2, .width = 2, .height = 2},
+    {.tile = TILE_HOLE2_MD_2x1, .width = 2, .height = 1},
+};
+
+const struct SpriteAnimation hole_animation = {
+    .frame_count = 4,
+    .duration = 64,
+    .frames = hole_frames,
+};
+
 struct Animation {
     const struct SpriteAnimation *animation; // null if no animation is currently active
     uint8_t current_frame; // Index of the current frame in the animation
@@ -799,10 +812,12 @@ void game_reset(void)
     active_animation.current_frame = 0;
     active_animation.x = 0;
     active_animation.y = 0;
+#ifdef __SDCC_VERSION_MAJOR
     zvb_ctrl_l0_scr_x_low = x_scroll & 0xFF;
     zvb_ctrl_l0_scr_x_high = (x_scroll >> 8) & 0xFF;
     zvb_ctrl_l1_scr_x_low = x_scroll & 0xFF;
     zvb_ctrl_l1_scr_x_high = (x_scroll >> 8) & 0xFF;
+#endif
 
     sound_play(SOUND_STARTUP);
 }
@@ -823,10 +838,12 @@ void render_animation(struct Animation *anim)
 
 void game_render(void)
 {
+#ifdef __SDCC_VERSION_MAJOR
     zvb_ctrl_l0_scr_x_low = x_scroll & 0xFF;
     zvb_ctrl_l0_scr_x_high = (x_scroll >> 8) & 0xFF;
     zvb_ctrl_l1_scr_x_low = x_scroll & 0xFF;
     zvb_ctrl_l1_scr_x_high = (x_scroll >> 8) & 0xFF;
+#endif
 
     render_pillboxes();
 
